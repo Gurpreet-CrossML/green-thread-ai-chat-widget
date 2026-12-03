@@ -70,6 +70,8 @@ i18n
           rolling_resistance: "Rolling Resistance",
           noise: "Noise",
           view_and_buy: "View & Buy",
+          front_axle: "Front Axle",
+          rear_axle: "Rear Axle",
           launcher_title: "Need new tyres?",
           launcher_subtitle: "Let our AI help you choose",
           an_agent: "An agent",

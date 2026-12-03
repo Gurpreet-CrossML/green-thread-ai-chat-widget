@@ -958,3 +958,487 @@
 .rk-tyre-buy:hover {
   background: var(--rk-accent);
 }
+
+/* ========================================
+   Tyre Combination Carousel
+======================================== */
+
+.rk-combination-carousel {
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.rk-combination-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.rk-combination-container {
+  display: flex;
+  align-items: stretch;
+  margin-left: -10px;
+}
+
+.rk-combination-slide {
+  flex: 0 0 82%;
+  min-width: 0;
+  padding-left: 10px;
+  box-sizing: border-box;
+}
+
+/* Combination card */
+
+.rk-combination-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--rk-border);
+  border-top: 3px solid var(--rk-primary);
+  border-radius: 16px;
+  background: var(--rk-bg);
+  color: var(--rk-fg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+
+.rk-combination-premium {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--rk-surface-2);
+  color: var(--rk-fg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Combination header */
+
+.rk-combination-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rk-combination-header span {
+  color: var(--rk-fg-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rk-combination-header h3 {
+  margin: 0;
+  color: var(--rk-fg);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Front and rear axle sections */
+
+.rk-combination-axle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rk-border);
+}
+
+.rk-combination-axle-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--rk-fg);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rk-combination-axle-title::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--rk-primary);
+}
+
+/* Individual tyre card */
+
+.rk-combination-tyre {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--rk-border);
+  border-radius: 12px;
+  background: var(--rk-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.rk-combination-tyre-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Stock badge (top right of tyre card) */
+
+.rk-combination-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.rk-combination-stock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Tyre details */
+
+.rk-combination-tyre-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rk-combination-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 90px; /* keeps long names clear of the stock badge */
+}
+
+.rk-combination-tyre-brand {
+  color: var(--rk-fg-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rk-combination-brand {
+  color: var(--rk-fg);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* Size chip */
+
+.rk-combination-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--rk-surface-2);
+  color: var(--rk-fg);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.rk-combination-size svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Load index and speed rating chips */
+
+.rk-combination-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rk-combination-specs span {
+  padding: 3px 9px;
+  border: 1px solid var(--rk-border);
+  border-radius: 999px;
+}
+
+.rk-combination-specs span,
+.rk-combination-eu-values span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--rk-fg-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.rk-combination-specs svg,
+.rk-combination-eu-values svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--rk-fg-muted);
+}
+
+.rk-combination-specs strong,
+.rk-combination-eu-values strong {
+  color: var(--rk-fg);
+  font-weight: 800;
+}
+
+/* EU tyre label */
+
+.rk-combination-eu-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.rk-combination-eu-title {
+  color: var(--rk-fg-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rk-combination-eu-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rk-combination-eu-values span {
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--rk-surface-2);
+}
+
+.rk-combination-eu-icon {
+  height: 18px;
+  width: auto; /* keeps the 300:227 aspect ratio */
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Price and stock colours */
+
+.rk-combination-price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.rk-combination-price {
+  color: var(--rk-fg);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.rk-combination-stock-count {
+  color: var(--rk-accent);
+}
+
+.rk-combination-outstock {
+  color: #dc2626 !important;
+}
+
+/* Tyre image */
+
+.rk-combination-tyre-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.rk-combination-tyre-image {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  mix-blend-mode: multiply;
+}
+
+.rk-combination-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rk-fg-muted);
+  background: transparent;
+}
+
+/* Buy button */
+
+.rk-combination-buy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--rk-primary);
+  color: var(--rk-primary-fg);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.rk-combination-buy svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.rk-combination-buy:hover {
+  background: var(--rk-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+.rk-combination-buy:active {
+  transform: translateY(0);
+}
+
+/* Carousel navigation */
+
+.rk-combination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: var(--rk-fg-muted);
+  font-size: 12px;
+}
+
+.rk-combination-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.rk-combination-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--rk-border);
+  border-radius: 50%;
+  background: var(--rk-bg);
+  color: var(--rk-fg);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.rk-combination-buttons button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 480px) {
+  .rk-combination-slide {
+    flex-basis: 90%;
+  }
+
+  .rk-combination-card {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .rk-combination-tyre {
+    padding: 11px;
+    gap: 10px;
+  }
+
+  .rk-combination-tyre-main {
+    gap: 8px;
+  }
+
+  .rk-combination-stock-badge {
+    top: 8px;
+    right: 8px;
+  }
+
+  .rk-combination-title {
+    padding-right: 80px;
+  }
+
+  .rk-combination-tyre-media {
+    padding: 4px;
+  }
+
+  .rk-combination-tyre-image {
+    width: 64px;
+    height: 64px;
+  }
+
+  .rk-combination-brand {
+    font-size: 14px;
+  }
+
+  .rk-combination-price {
+    font-size: 19px;
+  }
+  .rk-combination-premium-badge {
+    top: 8px;
+    right: 8px;
+  }
+}
+/* Premium badge (top right of tyre card) */
+
+.rk-combination-premium-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(45deg, #e78a00, #ffe500);
+  border: 2px solid #ffe066;
+  color: #1a1a1a;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  z-index: 2;
+}

@@ -8,6 +8,7 @@ import type {
   MessageImage,
   Product,
   ReplyJson,
+  TyreCombination,
   ServerMessage,
   SocketFrame,
 } from "../types";
@@ -118,12 +119,16 @@ function toImages(imageUrl: unknown): MessageImage[] {
 /** The reply fields the tyre assistant stores in a message's json_content. */
 export function replyFields(jsonContent: ReplyJson | null | undefined): {
   products: Product[];
+  combinations: TyreCombination[];
   show_disclaimer: boolean;
   answer_language: string | null;
 } {
   return {
     products: Array.isArray(jsonContent?.recommendations)
       ? jsonContent.recommendations
+      : [],
+    combinations: Array.isArray(jsonContent?.combinations)
+      ? jsonContent.combinations
       : [],
     show_disclaimer: Boolean(jsonContent?.show_disclaimer),
     answer_language: jsonContent?.answer_language || null,

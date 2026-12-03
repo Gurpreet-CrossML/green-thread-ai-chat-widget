@@ -10,8 +10,15 @@ import { MessageInput } from "./MessageInput";
 
 export function MessagesTab() {
   const { t } = useTranslation();
-  const { messages, loading, generating, toolText, isOpen, store } =
-    useChatbotContext();
+  const {
+    messages,
+    loading,
+    generating,
+    toolText,
+    isOpen,
+    store,
+    // loadCombinationDemo,
+  } = useChatbotContext();
 
   // "<agent> from <store> has joined / left the chat."; a hand-back to the AI
   // ("release") adds that the AI took over (not on agent-to-agent handovers).
@@ -80,6 +87,25 @@ export function MessagesTab() {
     <>
       <div className="rk-content" ref={containerRef}>
         <div className="rk-messages">
+          {/* {import.meta.env.DEV && (
+            <button
+              type="button"
+              onClick={loadCombinationDemo}
+              style={{
+                alignSelf: "flex-start",
+                marginBottom: "12px",
+                padding: "8px 12px",
+                border: "1px dashed currentColor",
+                borderRadius: "8px",
+                background: "transparent",
+                cursor: "pointer",
+                fontSize: "12px",
+              }}
+            >
+              Load tyre grid demo
+            </button>
+          )} */}
+
           {messages.map((message, index) =>
             message.notice ? (
               <div key={index} className="rk-notice">

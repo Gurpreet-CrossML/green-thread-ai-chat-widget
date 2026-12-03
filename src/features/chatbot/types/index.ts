@@ -2,13 +2,14 @@ export type MessageRole = "user" | "assistant" | "streaming";
 
 /** EU tyre label markings. */
 export interface EuLabel {
-  wet_grip?: string;
-  rolling_resistance?: string;
-  noise_db?: string | number;
+  wet_grip?: string | null;
+  rolling_resistance?: string | null;
+  noise_db?: string | number | null;
 }
 
 /** A recommended tyre product. */
 export interface Product {
+  tyre_id?: string;
   brand?: string;
   model?: string;
   name?: string;
@@ -16,12 +17,14 @@ export interface Product {
   image_url?: string;
   image?: string; // fallback field name
   price?: number;
+  currency?: string;
   availability?: boolean;
   in_stock?: number | null;
   is_premium?: boolean;
   size?: string;
-  load_index?: string;
+  load_index?: number;
   speed_rating?: string;
+  season?: string;
   eu_label?: EuLabel | null;
   buy_link?: string;
 }
@@ -33,6 +36,15 @@ export interface MessageImage {
   file_size?: number;
 }
 
+/** A matching tyre combination for front and rear axles. */
+export interface TyreCombination {
+  brand?: string;
+  model?: string;
+  is_premium?: boolean;
+  front_tyres: Product[];
+  rear_tyres: Product[];
+}
+
 /** A single chat message. */
 export interface Message {
   role: MessageRole;
@@ -41,6 +53,7 @@ export interface Message {
   images?: MessageImage[];
   image?: { url?: string } | null;
   products?: Product[];
+  combinations?: TyreCombination[];
   show_disclaimer?: boolean;
   answer_language?: string | null;
   /** Set when a human agent wrote this reply from the dashboard (live chat). */
@@ -76,6 +89,7 @@ export interface ChatbotConfig {
 /** The structured part of an assistant reply (a message's json_content). */
 export interface ReplyJson {
   recommendations?: Product[];
+  combinations?: TyreCombination[];
   show_disclaimer?: boolean;
   answer_language?: string | null;
 }

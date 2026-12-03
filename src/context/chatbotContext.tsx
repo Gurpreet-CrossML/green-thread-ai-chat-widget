@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -8,7 +9,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Message, Product, SocketFrame } from "@/features/chatbot/types";
+import type {
+  Message,
+  Product,
+  SocketFrame,
+  TyreCombination,
+} from "@/features/chatbot/types";
 import {
   ALLOWED_FORMATS,
   FRESH_CHAT_DELAY_MS,
@@ -68,6 +74,7 @@ interface ChatbotContextValue {
   storeConfigured: boolean | null;
 
   sendMessage: (text: string) => Promise<void>;
+  loadCombinationDemo: () => void;
 }
 
 const ChatbotContext = createContext<ChatbotContextValue | null>(null);
@@ -142,7 +149,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
   // seen for the same tyre to keep the carousel consistent.
   const imageCacheRef = useRef<Map<string, string>>(new Map());
 
-  const enrichProductImages = (products?: Product[]): Product[] => {
+  const enrichProductImages = useCallback((products?: Product[]): Product[] => {
     if (!products?.length) return [];
     const cache = imageCacheRef.current;
     return products.map((p) => {
@@ -153,7 +160,20 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
       }
       return p;
     });
-  };
+  }, []);
+
+  const enrichCombinationImages = useCallback(
+    (combinations?: TyreCombination[]): TyreCombination[] => {
+      return (
+        combinations?.map((combination) => ({
+          ...combination,
+          front_tyres: enrichProductImages(combination.front_tyres),
+          rear_tyres: enrichProductImages(combination.rear_tyres),
+        })) ?? []
+      );
+    },
+    [enrichProductImages],
+  );
 
   // ── Language priority: ?lang= on the embed script tag, then the store's own
   // configured default, then the page's <html lang>, then the global fallback.
@@ -377,9 +397,8 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     const createdAt = streamStartedRef.current
       ? createdAtRef.current
       : Date.now();
-    const { products, show_disclaimer, answer_language } = replyFields(
-      final.json_content,
-    );
+    const { products, combinations, show_disclaimer, answer_language } =
+      replyFields(final.json_content);
     resetStream();
     setLoading(false);
     setGenerating(false);
@@ -390,6 +409,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         role: "assistant",
         text,
         products: enrichProductImages(products),
+        combinations: enrichCombinationImages(combinations),
         show_disclaimer,
         answer_language,
         created_at: createdAt,
@@ -433,6 +453,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
         const enriched = history.map((m) => ({
           ...m,
           products: enrichProductImages(m.products),
+          combinations: enrichCombinationImages(m.combinations),
         }));
         setMessages((prev) => appendMessages(prev, enriched));
       })
@@ -443,7 +464,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
           connectSocket(sessionId);
         }
       });
-  }, [sessionId, store]);
+  }, [sessionId, store, enrichProductImages, enrichCombinationImages]);
 
   // Close the socket when the widget unmounts.
   useEffect(
@@ -572,6 +593,94 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const loadCombinationDemo = () => {
+    const createTyre = (
+      brand: string,
+      model: string,
+      size: string,
+      price: number,
+      availability: boolean,
+    ): Product => ({
+      brand,
+      model,
+      size,
+      price,
+      availability,
+      season: "All-season",
+      buy_link: "",
+    });
+
+    const combinations: TyreCombination[] = [
+      {
+        brand: "Michelin",
+        model: "CrossClimate 2",
+        is_premium: true,
+        front_tyres: [
+          createTyre("Michelin", "CrossClimate 2", "215/50R17", 165, true),
+        ],
+        rear_tyres: [
+          createTyre("Michelin", "CrossClimate 2", "215/50R17", 165, true),
+        ],
+      },
+      {
+        brand: "Continental",
+        model: "AllSeasonContact 2",
+        is_premium: true,
+        front_tyres: [
+          createTyre(
+            "Continental",
+            "AllSeasonContact 2",
+            "215/50R17",
+            150,
+            true,
+          ),
+        ],
+        rear_tyres: [
+          createTyre(
+            "Continental",
+            "AllSeasonContact 2",
+            "215/50R17",
+            150,
+            true,
+          ),
+        ],
+      },
+      {
+        brand: "Goodyear",
+        model: "Vector 4Seasons Gen-3",
+        is_premium: false,
+        front_tyres: [
+          createTyre(
+            "Goodyear",
+            "Vector 4Seasons Gen-3",
+            "215/50R17",
+            135,
+            true,
+          ),
+        ],
+        rear_tyres: [
+          createTyre(
+            "Goodyear",
+            "Vector 4Seasons Gen-3",
+            "215/50R17",
+            135,
+            false,
+          ),
+        ],
+      },
+    ];
+
+    setMessages((previous) => [
+      ...previous,
+      {
+        role: "assistant",
+        text: "Here are sample tyre combinations for the local UI preview.",
+        combinations,
+        created_at: Date.now(),
+      },
+    ]);
+  };
+
   const value: ChatbotContextValue = {
     isOpen,
     setIsOpen,
@@ -595,6 +704,7 @@ export const ChatbotProvider = ({ children }: { children: ReactNode }) => {
     widgetSettings,
     storeConfigured,
     sendMessage,
+    loadCombinationDemo,
   };
 
   return (

@@ -8,6 +8,21 @@ import { cn, formatTime } from "@/lib/utils";
 import type { Message } from "../types";
 import { Disclaimer } from "./Disclaimer";
 import { ProductCarousel } from "./ProductCarousel";
+import { CombinationCarousel } from "./CombinationCarousel";
+
+function hasDifferentAxleSizes(
+  combination: NonNullable<Message["combinations"]>[number],
+): boolean {
+  const frontSize = combination.front_tyres?.[0]?.size
+    ?.replace(/\s/g, "")
+    .toUpperCase();
+
+  const rearSize = combination.rear_tyres?.[0]?.size
+    ?.replace(/\s/g, "")
+    .toUpperCase();
+
+  return Boolean(frontSize && rearSize && frontSize !== rearSize);
+}
 
 export function MessageBubble({
   message,
@@ -20,12 +35,19 @@ export function MessageBubble({
   const { captureLink, generating } = useChatbotContext();
 
   const isUser = message.role === "user";
+
   const images =
     message.images && message.images.length > 0
       ? message.images
       : message.image?.url
         ? [{ url: message.image.url }]
         : [];
+
+  const staggeredCombinations = (message.combinations ?? []).filter(
+    hasDifferentAxleSizes,
+  );
+
+  const showCombinationCarousel = staggeredCombinations.length > 0;
 
   return (
     <motion.div
@@ -48,7 +70,15 @@ export function MessageBubble({
             message.text
           ) : (
             <>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {/* <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message.text}
+              </ReactMarkdown> */}
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  img: () => null,
+                }}
+              >
                 {message.text}
               </ReactMarkdown>
 
@@ -65,10 +95,17 @@ export function MessageBubble({
         </div>
       )}
 
-      {/* Product carousel — rendered outside (below) the bubble */}
-      {!isUser && message.products && message.products.length > 0 && (
-        <ProductCarousel products={message.products} />
+      {/* Show only one tyre recommendation layout */}
+      {!isUser && showCombinationCarousel && (
+        <CombinationCarousel combinations={staggeredCombinations} />
       )}
+
+      {!isUser &&
+        !showCombinationCarousel &&
+        message.products &&
+        message.products.length > 0 && (
+          <ProductCarousel products={message.products} />
+        )}
 
       <div className="rk-msg-time">
         {isUser
