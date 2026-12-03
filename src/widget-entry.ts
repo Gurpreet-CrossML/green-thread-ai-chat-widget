@@ -1,20 +1,20 @@
-/**
- * Widget entry point.
- *
- * The widget auto-mounts as soon as the script loads — just drop in the tag:
- *
- *   <script src="https://cdn.example.com/chatbot-widget.js?lang=fi"></script>
- *
- * `window.Chatbot.init()` / `window.Chatbot.destroy()` remain available for
- * manual control (init is idempotent, so calling it again is a no-op). Add
- * `data-chatbot-no-autostart` to the script tag to opt out of auto-mounting.
- */
 import { mountWidget, type MountedWidget } from "./features/chatbot/mount";
+import type { VehicleSelection } from "./features/chatbot/components/Widget";
 
 interface ChatbotInstance {
   init: () => void;
   destroy: () => void;
+  openWithVehicle: (selection: VehicleSelection) => void;
 }
+
+declare global {
+  interface Window {
+    Chatbot: ChatbotInstance;
+    renkaatPendingVehicleSelection?: VehicleSelection;
+  }
+}
+
+const VEHICLE_SELECTION_EVENT = "renkaat:open-with-vehicle";
 
 class Chatbot implements ChatbotInstance {
   private widget: MountedWidget | null = null;
@@ -24,6 +24,7 @@ class Chatbot implements ChatbotInstance {
       console.warn("Renkaat Chatbot is already initialized");
       return;
     }
+
     try {
       this.widget = mountWidget();
     } catch (error) {
@@ -31,25 +32,53 @@ class Chatbot implements ChatbotInstance {
     }
   }
 
+  openWithVehicle(selection: VehicleSelection): void {
+    if (
+      !selection ||
+      typeof selection.vehicle !== "string" ||
+      !selection.vehicle.trim() ||
+      typeof selection.model !== "string" ||
+      !selection.model.trim() ||
+      !Array.isArray(selection.tyre_types) ||
+      selection.tyre_types.length === 0 ||
+      !selection.tyre_types.every(
+        (type) => typeof type === "string" && type.trim().length > 0,
+      )
+    ) {
+      console.error("Invalid vehicle selection:", selection);
+      return;
+    }
+
+    // Preserve selection until the React event listener is ready.
+    window.renkaatPendingVehicleSelection = selection;
+
+    // Initialize the widget if it is not already mounted.
+    this.init();
+
+    // Notify the widget to open and process the selection.
+    window.dispatchEvent(
+      new CustomEvent(VEHICLE_SELECTION_EVENT, {
+        detail: selection,
+      }),
+    );
+  }
+
   destroy(): void {
     this.widget?.unmount();
     this.widget = null;
-  }
-}
-
-declare global {
-  interface Window {
-    Chatbot: ChatbotInstance;
+    window.renkaatPendingVehicleSelection = undefined;
   }
 }
 
 const chatbot = new Chatbot();
 window.Chatbot = chatbot;
 
-// Auto-mount on load (like the original Renkaat widget), unless the embed
-// script opts out with `data-chatbot-no-autostart`.
+// Automatically mount unless explicitly disabled.
 const autoMount = () => {
-  if (document.querySelector("script[data-chatbot-no-autostart]")) return;
+  if (document.querySelector("script[data-chatbot-no-autostart]")) {
+    return;
+  }
+
   chatbot.init();
 };
 
